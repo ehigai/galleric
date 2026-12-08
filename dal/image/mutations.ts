@@ -65,9 +65,16 @@ export async function _uploadAndSaveImages(
   const imagesData = uploadResults.map((res) => ({
     url: res.secure_url,
     publicId: res.public_id,
+    width: res.width ?? null,
+    height: res.height ?? null,
     galleryId: gallery.id,
     uploaderId: user.id,
   }));
+
+  const existingCover = await prisma.image.findFirst({
+    where: { galleryId: gallery.id, isCover: true },
+    select: { id: true },
+  });
 
   // Generate blur URLs BEFORE saving to the database
   const blurImagePromises = imagesData.map((image) => getBase64ImageUrl(image));
@@ -77,7 +84,7 @@ export async function _uploadAndSaveImages(
   const finalImagesData = imagesData.map((image, index) => ({
     ...image,
     blurDataUrl: blurDataUrls[index],
-    isCover: index === 0,
+    isCover: !existingCover && index === 0,
   }));
 
   // Save to DB and return the actual records
@@ -86,6 +93,8 @@ export async function _uploadAndSaveImages(
   });
 
   revalidatePath(`/gallery/${gallerySlug}`);
+  revalidatePath(`/@${gallerySlug}`);
+  revalidatePath(`/dashboard`);
   revalidatePath(`/dashboard/gallery/${gallerySlug}`);
   revalidatePath(`/`);
 
