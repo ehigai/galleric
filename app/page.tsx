@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import HomeClient from "@/components/HomeClient";
 import { getGalleries } from "@/lib/db/gallery";
 
@@ -6,9 +7,11 @@ export default async function Page({
 }: {
   searchParams: Promise<{ photoId?: string }>;
 }) {
-  const galleries = await getGalleries();
+  await connection();
+  const [{ photoId }, galleries] = await Promise.all([
+    searchParams,
+    getGalleries(),
+  ]);
 
-  return (
-    <HomeClient galleries={galleries} photoId={(await searchParams).photoId} />
-  );
+  return <HomeClient galleries={galleries} photoId={photoId} />;
 }
