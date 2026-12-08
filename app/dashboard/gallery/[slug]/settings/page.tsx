@@ -1,12 +1,13 @@
+import Link from "next/link";
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import SettingsForm from "@/components/forms/SettingsForm";
 import CoverImageSelector from "@/components/CoverImageSelector";
 import DangerZone from "@/components/DangerZone";
 import { getGalleryBySlug } from "@/lib/db/gallery";
 import { getImages } from "@/lib/db/image";
-import Link from "next/link";
 import { ImageProps } from "@/types/type";
 
-export default async function Page({
+export default async function SettingsPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -19,8 +20,15 @@ export default async function Page({
 
   if (!gallery) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
-        <p className="text-muted-foreground">Gallery not found.</p>
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-6 text-center">
+        <p className="text-sm text-text-secondary">Gallery not found</p>
+        <Link
+          href="/dashboard"
+          className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3.5 text-sm font-medium text-foreground hover:bg-secondary"
+        >
+          <ArrowLeftIcon className="size-4" strokeWidth={1.5} />
+          <span>Back to galleries</span>
+        </Link>
       </div>
     );
   }
@@ -28,32 +36,34 @@ export default async function Page({
   const currentCover = images.find((img) => img.isCover);
 
   return (
-    <div className="mx-auto max-w-2xl p-6 space-y-10">
+    <div className="mx-auto max-w-3xl space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <Link
-            href={`/dashboard/gallery/${slug}`}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 mb-1"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-            Back to gallery
-          </Link>
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-sm text-muted-foreground mt-1 capitalize">{slug.replace(/-/g, " ")}</p>
+      <div className="space-y-2 border-b border-border pb-6">
+        <Link
+          href={`/dashboard/gallery/${slug}`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+        >
+          <ArrowLeftIcon className="size-3.5" strokeWidth={1.5} />
+          <span>Back to {gallery.name}</span>
+        </Link>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-foreground">
+            Gallery settings
+          </h1>
+          <span className="font-mono text-xs text-brand-ink">
+            /@{gallery.slug}
+          </span>
         </div>
       </div>
 
-      <hr className="border-border" />
-
-      {/* Cover Image */}
-      <section className="space-y-4">
+      {/* Cover frame */}
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-6">
         <div>
-          <h2 className="text-base font-semibold">Cover Image</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            This image appears as the gallery thumbnail on the home page.
+          <h2 className="text-base font-medium text-foreground">
+            Cover frame
+          </h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            Shown on your studio index and public showcase
           </p>
         </div>
         <CoverImageSelector
@@ -63,21 +73,20 @@ export default async function Page({
         />
       </section>
 
-      <hr className="border-border" />
-
-      {/* Visibility & Permissions */}
-      <section className="space-y-4">
+      {/* Visibility & contributor access */}
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-6">
         <div>
-          <h2 className="text-base font-semibold">Visibility &amp; Permissions</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Control who can see and contribute to your gallery.
+          <h2 className="text-base font-medium text-foreground">
+            Access &amp; delivery
+          </h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            Control client link visibility and collaborator uploads
           </p>
         </div>
         <SettingsForm gallery={gallery} />
       </section>
 
-      <hr className="border-border" />
-
+      {/* Danger zone */}
       <DangerZone gallerySlug={slug} />
     </div>
   );

@@ -60,8 +60,13 @@ export const getUserGalleries = async () => {
     where: {
       ownerId: session.user.id,
     },
+    orderBy: {
+      updatedAt: "desc",
+    },
     include: {
-      images: true,
+      images: {
+        orderBy: [{ isCover: "desc" }, { createdAt: "desc" }],
+      },
     },
   });
 };

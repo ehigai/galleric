@@ -17,7 +17,11 @@ export default function DangerZone({ gallerySlug }: { gallerySlug: string }) {
       if (res.success) {
         setConfirm(null);
       } else {
-        setError((res as any).error ?? "Something went wrong.");
+        setError(
+          "error" in res && typeof res.error === "string"
+            ? res.error
+            : "Failed to clear gallery",
+        );
       }
     });
   }
@@ -29,95 +33,109 @@ export default function DangerZone({ gallerySlug }: { gallerySlug: string }) {
       if (res.success) {
         router.push("/dashboard");
       } else {
-        setError((res as any).error ?? "Something went wrong.");
+        setError(
+          "error" in res && typeof res.error === "string"
+            ? res.error
+            : "Failed to delete gallery",
+        );
       }
     });
   }
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 rounded-2xl border border-destructive/25 bg-card p-6">
       <div>
-        <h2 className="text-base font-semibold text-destructive">Danger Zone</h2>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          These actions are irreversible. Proceed with caution.
+        <h2 className="text-base font-medium text-destructive">Danger zone</h2>
+        <p className="mt-1 text-sm text-text-secondary">
+          Permanent actions cannot be undone
         </p>
       </div>
 
       {error && (
-        <p className="text-xs text-destructive bg-destructive/10 border border-destructive/20 px-3 py-2 rounded-lg">
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/25 bg-background px-3 py-2 text-xs text-destructive"
+        >
           {error}
         </p>
       )}
 
-      <div className="rounded-2xl border border-destructive/20 bg-destructive/5 divide-y divide-destructive/10 overflow-hidden">
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-background">
         {/* Clear gallery */}
-        <div className="flex items-center justify-between p-4 gap-4">
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-sm font-medium">Clear Gallery</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Permanently delete all images in this gallery.
+            <p className="text-sm font-medium text-foreground">Clear frames</p>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              Remove all uploaded photographs while keeping /@{gallerySlug}
             </p>
           </div>
           {confirm === "clear" ? (
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs text-muted-foreground">Are you sure?</span>
+            <div className="flex shrink-0 items-center gap-2">
               <button
+                type="button"
                 onClick={handleClear}
                 disabled={isPending}
-                className="px-3 py-1.5 bg-destructive hover:bg-destructive/90 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
+                className="inline-flex h-8 items-center rounded-lg bg-destructive px-3 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
-                {isPending ? "Clearing…" : "Yes, clear"}
+                {isPending ? "Clearing..." : "Confirm clear"}
               </button>
               <button
+                type="button"
                 onClick={() => setConfirm(null)}
                 disabled={isPending}
-                className="px-3 py-1.5 bg-secondary hover:bg-muted text-secondary-foreground text-xs font-semibold rounded-lg transition-colors"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-medium text-text-secondary transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Cancel
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => setConfirm("clear")}
-              className="shrink-0 px-4 py-2 text-xs font-semibold text-destructive border border-destructive/30 rounded-xl hover:bg-destructive/10 transition-colors"
+              className="inline-flex h-8 shrink-0 items-center rounded-lg border border-destructive/30 px-3 text-xs font-medium text-destructive transition-colors duration-150 hover:bg-destructive hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
-              Clear Gallery
+              Clear frames
             </button>
           )}
         </div>
 
         {/* Delete gallery */}
-        <div className="flex items-center justify-between p-4 gap-4">
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-sm font-medium">Delete Gallery</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Permanently delete this gallery and all its images. This cannot be undone.
+            <p className="text-sm font-medium text-foreground">
+              Delete gallery
+            </p>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              Permanently delete this gallery, its frames, and its /@
+              {gallerySlug} link
             </p>
           </div>
           {confirm === "delete" ? (
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs text-muted-foreground">Are you sure?</span>
+            <div className="flex shrink-0 items-center gap-2">
               <button
+                type="button"
                 onClick={handleDelete}
                 disabled={isPending}
-                className="px-3 py-1.5 bg-destructive hover:bg-destructive/90 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
+                className="inline-flex h-8 items-center rounded-lg bg-destructive px-3 text-xs font-medium text-white transition-opacity duration-150 hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
-                {isPending ? "Deleting…" : "Yes, delete"}
+                {isPending ? "Deleting..." : "Confirm delete"}
               </button>
               <button
+                type="button"
                 onClick={() => setConfirm(null)}
                 disabled={isPending}
-                className="px-3 py-1.5 bg-secondary hover:bg-muted text-secondary-foreground text-xs font-semibold rounded-lg transition-colors"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-medium text-text-secondary transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 Cancel
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => setConfirm("delete")}
-              className="shrink-0 px-4 py-2 text-xs font-semibold text-destructive border border-destructive/30 rounded-xl hover:bg-destructive/10 transition-colors"
+              className="inline-flex h-8 shrink-0 items-center rounded-lg border border-destructive/30 px-3 text-xs font-medium text-destructive transition-colors duration-150 hover:bg-destructive hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
-              Delete Gallery
+              Delete gallery
             </button>
           )}
         </div>

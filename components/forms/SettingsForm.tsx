@@ -41,76 +41,93 @@ export default function SettingsForm({ gallery }: { gallery: Gallery }) {
         });
         formAction(formData);
       }}
-      className="space-y-4"
+      className="space-y-3"
     >
       <input type="hidden" name="slug" value={gallery.slug} />
 
-      {/* Saving indicator */}
-      {isPending && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground animate-pulse">
-          <svg className="animate-spin h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-          Saving…
-        </div>
-      )}
-
       {/* Toggle: Public */}
-      <label className={`flex items-center justify-between p-4 rounded-2xl bg-card border border-border cursor-pointer transition-opacity ${isPending ? "opacity-60" : ""}`}>
-        <div>
-          <p className="text-sm font-medium">Public Gallery</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Anyone can discover and view this gallery.</p>
+      <label
+        className={`flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-4 transition-opacity duration-150 cursor-pointer ${
+          isPending ? "opacity-70" : ""
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-foreground">
+              Public gallery
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-text-muted">
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-full ${
+                  optimisticSettings.isPublic ? "bg-brand" : "bg-text-muted/50"
+                }`}
+              />
+              <span>{optimisticSettings.isPublic ? "Live" : "Private"}</span>
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-text-secondary">
+            Show in the public showcase and allow anyone with /@{gallery.slug}{" "}
+            to view and download
+          </p>
         </div>
-        <div className="relative">
+
+        <div className="relative shrink-0">
           <input
             type="checkbox"
+            role="switch"
+            aria-checked={optimisticSettings.isPublic}
             name="isPublic"
             defaultChecked={optimisticSettings.isPublic}
             key={optimisticSettings.isPublic ? "pub-true" : "pub-false"}
             onChange={(e) => e.currentTarget.form?.requestSubmit()}
-            className="sr-only peer"
+            className="peer sr-only"
           />
-          <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-primary transition-colors" />
-          <div className="absolute top-0.5 left-0.5 w-5 h-5 bg-background rounded-full shadow transition-transform peer-checked:translate-x-5" />
+          <div className="h-6 w-11 rounded-full border border-border bg-secondary transition-colors duration-150 peer-checked:border-brand peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-ring" />
+          <div className="pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-card shadow-2xs transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:translate-x-5" />
         </div>
       </label>
 
-      {/* Status badge */}
-      <div className="flex items-center gap-2">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full font-medium border ${
-          optimisticSettings.isPublic
-            ? "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20"
-            : "bg-muted text-muted-foreground border-border"
-        }`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${optimisticSettings.isPublic ? "bg-green-500" : "bg-muted-foreground"}`} />
-          {optimisticSettings.isPublic ? "Live" : "Draft"}
-        </span>
-      </div>
-
       {/* Toggle: Contributions */}
-      <label className={`flex items-center justify-between p-4 rounded-2xl bg-card border border-border cursor-pointer transition-opacity ${isPending ? "opacity-60" : ""}`}>
-        <div>
-          <p className="text-sm font-medium">Allow Contributions</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Others can upload images to this gallery.</p>
+      <label
+        className={`flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-4 transition-opacity duration-150 cursor-pointer ${
+          isPending ? "opacity-70" : ""
+        }`}
+      >
+        <div className="min-w-0">
+          <span className="text-sm font-medium text-foreground">
+            Contributor uploads
+          </span>
+          <p className="mt-1 text-xs text-text-secondary">
+            Allow signed-in collaborators to upload frames to this shoot
+          </p>
         </div>
-        <div className="relative">
+
+        <div className="relative shrink-0">
           <input
             type="checkbox"
+            role="switch"
+            aria-checked={optimisticSettings.allowContribute}
             name="allowContribution"
             defaultChecked={optimisticSettings.allowContribute}
             key={optimisticSettings.allowContribute ? "ac-true" : "ac-false"}
             onChange={(e) => e.currentTarget.form?.requestSubmit()}
-            className="sr-only peer"
+            className="peer sr-only"
           />
-          <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-primary transition-colors" />
-          <div className="absolute top-0.5 left-0.5 w-5 h-5 bg-background rounded-full shadow transition-transform peer-checked:translate-x-5" />
+          <div className="h-6 w-11 rounded-full border border-border bg-secondary transition-colors duration-150 peer-checked:border-brand peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-ring" />
+          <div className="pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-card shadow-2xs transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:translate-x-5" />
         </div>
       </label>
 
-      {state && "errors" in state && state.errors?.slug && (
-        <p className="text-destructive text-xs mt-2">{state.errors.slug}</p>
-      )}
+      <div className="flex items-center justify-between pt-1 text-xs">
+        {state && "errors" in state && state.errors?.slug ? (
+          <p className="text-destructive">{state.errors.slug}</p>
+        ) : (
+          <span className="text-text-muted">
+            {isPending ? "Saving changes..." : "Changes save automatically"}
+          </span>
+        )}
+      </div>
     </form>
   );
 }

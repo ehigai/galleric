@@ -1,14 +1,25 @@
-import UploadImages from "@/components/UploadImages";
-import DeleteImageButton from "@/components/DeleteImageButton";
-import { getImages } from "@/lib/db/image";
-import { getGalleryBySlug } from "@/lib/db/gallery";
-import { getUserPermissions } from "@/lib/permissions/getUserPermissions";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  ArrowLeftIcon,
+  ArrowTopRightOnSquareIcon,
+  Cog6ToothIcon,
+  PhotoIcon,
+} from "@heroicons/react/24/outline";
+import UploadImages from "@/components/UploadImages";
+import DeleteImageButton from "@/components/DeleteImageButton";
 import GalleryImageLink from "@/components/GalleryImageLink";
+import CopyClientLink from "@/components/CopyClientLink";
+import { getImages } from "@/lib/db/image";
+import { getGalleryBySlug } from "@/lib/db/gallery";
 import { verifySession } from "@/lib/dal";
 
-export default async function page({
+function formatFrameCount(count: number) {
+  const padded = String(count).padStart(2, "0");
+  return `${padded} ${count === 1 ? "frame" : "frames"}`;
+}
+
+export default async function DashboardGalleryPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -19,7 +30,6 @@ export default async function page({
     getGalleryBySlug(slug),
   ]);
 
-  // Determine if the current user can delete images in this gallery
   let userId: string | null = null;
   try {
     const session = await verifySession();
@@ -28,105 +38,156 @@ export default async function page({
     // Not logged in
   }
 
-  const ability = getUserPermissions(userId ? { id: userId } : null);
-  const isGalleryOwner = gallery?.ownerId === userId;
-
-  return (
-    <div className="mx-auto max-w-[1960px] p-4 min-h-screen">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
-            Gallery
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight capitalize">
-            {slug.replace(/-/g, " ")}
-          </h1>
-        </div>
+  if (!gallery) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-8 text-center">
+        <p className="text-sm text-text-secondary">Gallery not found</p>
         <Link
-          href={`/dashboard/gallery/${slug}/settings`}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+          href="/dashboard"
+          className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3.5 text-sm font-medium text-foreground hover:bg-secondary"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-          Settings
+          <ArrowLeftIcon className="size-4" strokeWidth={1.5} />
+          <span>Back to galleries</span>
         </Link>
       </div>
+    );
+  }
 
-      {/* Image bento grid */}
-      {images.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-32 text-muted-foreground gap-3">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="48"
-            height="48"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="opacity-40"
+  const isGalleryOwner = gallery.ownerId === userId;
+
+  return (
+    <div className="space-y-6">
+      {/* Shoot header & client delivery controls */}
+      <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-text-secondary">
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-full ${
+                  gallery.isPublic ? "bg-brand" : "bg-text-muted/50"
+                }`}
+              />
+              <span>{gallery.isPublic ? "Public" : "Private"}</span>
+            </span>
+            <span className="text-border">·</span>
+            <span className="font-mono text-brand-ink">/@{gallery.slug}</span>
+            <span className="text-border">·</span>
+            <span className="font-mono tabular-nums text-text-muted">
+              {formatFrameCount(images.length)}
+            </span>
+            <span className="text-border">·</span>
+            <span className="text-text-muted">
+              {gallery.allowContribute
+                ? "Contributor uploads on"
+                : "Owner uploads only"}
+            </span>
+          </div>
+
+          <h1 className="truncate text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-foreground">
+            {gallery.name}
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <CopyClientLink slug={slug} variant="bar" />
+
+          <Link
+            href={`/@${slug}`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <polyline points="21 15 16 10 5 21" />
-          </svg>
-          <p className="text-sm">This gallery is empty. Upload some images below.</p>
+            <span>Client preview</span>
+            <ArrowTopRightOnSquareIcon
+              className="size-4 text-text-muted"
+              strokeWidth={1.5}
+            />
+          </Link>
+
+          <Link
+            href={`/dashboard/gallery/${slug}/settings`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Cog6ToothIcon
+              className="size-4 text-text-muted"
+              strokeWidth={1.5}
+            />
+            <span>Settings</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Upload shoot frames */}
+      <UploadImages gallerySlug={slug} />
+
+      {/* Shoot contact-sheet grid */}
+      {images.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-20 text-center">
+          <PhotoIcon className="size-7 text-text-muted" strokeWidth={1.5} />
+          <p className="mt-3 text-sm font-medium text-foreground">
+            No frames in this shoot yet
+          </p>
+          <p className="mt-1 text-xs text-text-secondary">
+            Select or drop photos above to upload them and share /@{slug} with
+            your client
+          </p>
         </div>
       ) : (
-        <div
-          className="grid gap-4 w-full"
-          style={{
-            gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-            gridAutoRows: "220px",
-          }}
-        >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {images.map((image, i) => {
-            // User can delete if they're the gallery owner or the image uploader
             const canDeleteThisImage =
               isGalleryOwner || image.uploaderId === userId;
+            const frameIndex = String(i + 1).padStart(2, "0");
 
             return (
-              <GalleryImageLink
+              <div
                 key={image.id}
-                href={`/@${slug}/p/${image.id}`}
-                className={`group relative overflow-hidden rounded-2xl bg-card shadow-md hover:shadow-xl transition-shadow duration-300 ${
-                  i % 7 === 0 ? "col-span-2 row-span-2" : ""
-                }`}
+                className="flex flex-col rounded-2xl border border-border bg-card p-2 transition-colors duration-150 hover:border-foreground/20"
               >
-                <Image
-                  src={image.url}
-                  alt={`Image ${i + 1}`}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  placeholder={image.blurDataUrl ? "blur" : "empty"}
-                  blurDataURL={image.blurDataUrl ?? undefined}
-                />
-                {image.isCover && (
-                  <span className="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-wider bg-white/10 backdrop-blur-sm text-white px-2 py-0.5 rounded-full border border-white/20">
-                    Cover
+                {/* Nested radius: outer 16px - padding 8px = inner 8px */}
+                <GalleryImageLink
+                  href={`/@${slug}/p/${image.id}`}
+                  className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Image
+                    src={image.url}
+                    alt={`${gallery.name} frame ${frameIndex}`}
+                    fill
+                    loading="lazy"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover"
+                    placeholder={image.blurDataUrl ? "blur" : "empty"}
+                    blurDataURL={image.blurDataUrl ?? undefined}
+                  />
+                  {image.isCover && (
+                    <span className="absolute top-2 left-2 rounded-[4px] border border-border bg-card/90 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground">
+                      Cover
+                    </span>
+                  )}
+                </GalleryImageLink>
+
+                <div className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1">
+                  <span className="font-mono text-xs tabular-nums text-text-muted">
+                    #{frameIndex}
                   </span>
-                )}
-                {/* Hover overlay */}
-                <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                {/* Delete button — only for authorized users */}
-                {canDeleteThisImage && (
-                  <DeleteImageButton imageId={image.id} />
-                )}
-              </GalleryImageLink>
+
+                  <div className="flex items-center gap-2">
+                    <GalleryImageLink
+                      href={`/@${slug}/p/${image.id}`}
+                      className="text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                    >
+                      Preview
+                    </GalleryImageLink>
+
+                    {canDeleteThisImage && (
+                      <DeleteImageButton imageId={image.id} />
+                    )}
+                  </div>
+                </div>
+              </div>
             );
           })}
         </div>
       )}
-
-      {/* Upload section */}
-      <div className="mt-8">
-        <UploadImages gallerySlug={slug} />
-      </div>
     </div>
   );
 }
