@@ -12,7 +12,7 @@ const SunIcon = () => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2"
+    strokeWidth="1.5"
     strokeLinecap="round"
     strokeLinejoin="round"
   >
@@ -29,7 +29,7 @@ const MoonIcon = () => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2"
+    strokeWidth="1.5"
     strokeLinecap="round"
     strokeLinejoin="round"
   >
@@ -45,7 +45,7 @@ const SystemIcon = () => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2"
+    strokeWidth="1.5"
     strokeLinecap="round"
     strokeLinejoin="round"
   >
@@ -69,14 +69,14 @@ export default function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <div className="flex gap-2 p-4 h-[56px] w-[200px]" />;
+    return <div className="h-9 w-[124px]" aria-hidden="true" />;
   }
 
   return (
     <div
       role="group"
       aria-label="Select color theme"
-      className="flex items-center gap-1 rounded-lg border bg-background p-1 shadow-sm"
+      className="inline-flex w-fit items-center gap-1 rounded-lg border border-border bg-secondary p-1"
     >
       {options.map(({ value, label, icon }) => {
         const isActive = theme === value;
@@ -90,15 +90,12 @@ export default function ThemeToggle() {
             onClick={() => setTheme(value)}
             title={label}
             className={cn(
-              // Base styles
-              "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-all",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              "disabled:pointer-events-none disabled:opacity-50",
-              "cursor-pointer",
-              // Conditional styles
+              "inline-flex size-7 items-center justify-center rounded-[6px] text-sm font-medium transition-colors duration-150",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
               isActive
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-card text-foreground shadow-2xs"
+                : "text-text-muted hover:text-foreground",
             )}
           >
             {icon}

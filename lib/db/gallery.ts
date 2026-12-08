@@ -8,10 +8,17 @@ export async function getGalleryBySlug(slug: string) {
   return prisma.gallery.findUnique({
     where: { slug },
     include: {
-      images: true,
+      images: {
+        include: {
+          uploader: {
+            select: { id: true, name: true, image: true },
+          },
+        },
+      },
     },
   });
 }
+
 
 export async function updateGallery(
   id: string,
@@ -26,17 +33,22 @@ export async function deleteGallery(id: string) {
 
 export async function getGalleries() {
   const galleries = await prisma.gallery.findMany({
+    where: { isPublic: true },
+    orderBy: { updatedAt: "desc" },
     include: {
+      owner: {
+        select: { name: true },
+      },
+      _count: {
+        select: { images: true, likes: true },
+      },
       images: {
-        where: {
-          isCover: true,
-        },
+        orderBy: [{ isCover: "desc" }, { createdAt: "desc" }],
         take: 1,
       },
     },
   });
-  if (!galleries) return [];
-  return galleries;
+  return galleries ?? [];
 }
 
 export const getUserGalleries = async () => {
