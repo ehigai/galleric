@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import useKeypress from "react-use-keypress";
 import { useLastViewedPhoto } from "../utils/useLastViewedPhoto";
 import SharedModal from "./SharedModal";
-import Modal from "@/components/Modal";
+import EngagementPanel from "@/components/EngagementPanel";
 import { useState, useEffect } from "react";
 import { getPhotoBackUrl, clearPhotoBackUrl } from "./GalleryImageLink";
+
 
 export default function Carousel({
   currentPhotoId,
@@ -24,7 +25,6 @@ export default function Carousel({
     setActivePhotoId(currentPhotoId);
   }, [currentPhotoId]);
 
-  // Find the photo based on local state, NOT the initial prop
   const currentPhoto = gallery.images.find(
     (img: any) => img.id === activePhotoId,
   );
@@ -54,37 +54,64 @@ export default function Carousel({
 
   return (
     <>
-      {photoId && (
-        <Modal
-          images={gallery.images}
-          gallerySlug={gallery.slug}
-          onClose={() => {
-            setLastViewedPhoto(photoId as string);
-          }}
-        />
-      )}
-      <div className="fixed inset-0 flex items-center justify-center">
-        <button
-          className="absolute inset-0 z-30 cursor-default bg-black/90 backdrop-blur-3xl"
-          onClick={closeModal}
-        >
+      {/*
+        Full-screen overlay — three explicit layers:
+          1. Blurred backdrop div  (no pointer-events, just visual)
+          2. Invisible close-button (catches clicks that miss the content)
+          3. Content div (z-10, stopPropagation so clicks never reach layer 2)
+      */}
+      <div className="fixed inset-0 z-40">
+
+        {/* ── Layer 1: blurred photo background ── */}
+        <div className="pointer-events-none absolute inset-0 bg-black/85 backdrop-blur-2xl">
           {currentPhoto.blurDataUrl && (
             <Image
               src={currentPhoto.blurDataUrl}
-              className="pointer-events-none h-full w-full"
               alt="blurred background"
               fill
-              priority={true}
+              priority
+              className="object-cover opacity-40 mix-blend-luminosity"
             />
           )}
-        </button>
-        <SharedModal
-          index={index}
-          changePhotoId={changePhotoId}
-          currentPhoto={currentPhoto}
-          closeModal={closeModal}
-          navigation={false}
+        </div>
+
+        {/* ── Layer 2: invisible backdrop button — closes modal on click ── */}
+        <button
+          className="absolute inset-0 cursor-default"
+          onClick={closeModal}
+          aria-label="Close photo"
         />
+
+        {/*
+          ── Layer 3: main content ──
+          stopPropagation prevents ANY click inside the panel or image
+          from bubbling up to the backdrop button above.
+        */}
+        <div
+          className="absolute inset-0 z-10 flex flex-col lg:flex-row"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Left / top: image carousel (fills remaining space) */}
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <SharedModal
+              index={index}
+              changePhotoId={changePhotoId}
+              currentPhoto={currentPhoto}
+              closeModal={closeModal}
+              navigation={false}
+            />
+          </div>
+
+          {/* Right / bottom: engagement panel (fixed width on desktop) */}
+          <div className="flex w-full shrink-0 flex-col border-t border-white/10 lg:w-[360px] lg:border-l lg:border-t-0 xl:w-[400px]">
+            <EngagementPanel
+              photoId={currentPhoto.id}
+              uploaderName={currentPhoto.uploader?.name ?? "Unknown"}
+              uploadedAt={currentPhoto.createdAt}
+            />
+          </div>
+        </div>
+
       </div>
     </>
   );

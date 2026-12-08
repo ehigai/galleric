@@ -29,6 +29,10 @@ model User {
   // Images uploaded by this user (across any gallery)
   uploadedImages Image[] @relation("ImageUploader")
 
+  // Engagement
+  comments Comment[]
+  likes    Like[]
+
   @@unique([email])
   @@map("user")
 }
@@ -95,6 +99,7 @@ model Gallery {
   owner   User   @relation("GalleryOwner", fields: [ownerId], references: [id], onDelete: Cascade)
 
   images Image[]
+  likes  Like[] // Gallery-level likes (future use)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -117,5 +122,48 @@ model Image {
   uploaderId String
   uploader   User   @relation("ImageUploader", fields: [uploaderId], references: [id])
 
+  // Engagement
+  comments Comment[]
+  likes    Like[]
+
   createdAt DateTime @default(now())
+}
+
+model Comment {
+  id   String @id @default(cuid())
+  body String
+
+  imageId String
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([imageId])
+  @@map("comment")
+}
+
+// Polymorphic like — targets either an image OR a gallery (one must be set)
+model Like {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  imageId String?
+  image   Image?  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  galleryId String?
+  gallery   Gallery? @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  // A user can only like an image/gallery once
+  @@unique([userId, imageId])
+  @@unique([userId, galleryId])
+  @@index([imageId])
+  @@index([galleryId])
+  @@map("like")
 }
